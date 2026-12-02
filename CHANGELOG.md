@@ -2,6 +2,12 @@
 
 All notable changes to `pipe/skeleton`.
 
+## Unreleased
+
+### Changed
+- Requires only pipe/framework. pipe/view is no longer installed: pages `require` the header and footer
+  templates and escape with `htmlspecialchars()`. `composer require pipe/view` for `Pipe\render()` and `Pipe\e()`.
+
 ## v0.1.0 — 2026-12-02
 
 ### Added

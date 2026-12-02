@@ -21,8 +21,7 @@
     ],
     "require": {
         "php": ">=8.2",
-        "pipe/framework": "^0.2",
-        "pipe/view": "^1.2"
+        "pipe/framework": "^0.2"
     },
     "scripts": {
         "serve": [

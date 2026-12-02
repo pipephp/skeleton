@@ -1,7 +1,7 @@
-<?= Pipe\render('header.php', ['title' => 'Error']) ?>
+<?php $title = 'Error'; require __DIR__ . '/../templates/header.php' ?>
 
 <h1>Something went wrong</h1>
 
 <p>The error is in PHP's error log.</p>
 
-<?= Pipe\render('footer.php') ?>
+<?php require __DIR__ . '/../templates/footer.php' ?>

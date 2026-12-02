@@ -28,7 +28,7 @@ my-app/
 │   │   ├── api/time.php    /api/time, JSON
 │   │   ├── 404.php         unknown URLs
 │   │   └── 500.php         errors
-│   ├── templates/          header.php, footer.php: Pipe\render('header.php', [...])
+│   ├── templates/          header.php, footer.php: require them from a page
 │   ├── composer.json
 │   └── vendor/             installed by Composer
 └── public/                 the web root: rename it to whatever your host uses (public_html/, htdocs/)
@@ -45,15 +45,16 @@ are described in the [pipe/framework README](https://github.com/pipephp/framewor
 
 ```php
 <?php // pipe-app/pages/users/[id].php
+$title = 'User';
+require __DIR__ . '/../../templates/header.php';
 ?>
-<?= Pipe\render('header.php', ['title' => 'User']) ?>
-<h1>User <?= Pipe\e($params['id']) ?></h1>
-<?= Pipe\render('footer.php') ?>
+<h1>User <?= htmlspecialchars($params['id']) ?></h1>
+<?php require __DIR__ . '/../../templates/footer.php' ?>
 ```
 
-Templates come from [pipe/view](https://github.com/pipephp/view): `bootstrap.php` sets `templates/` as the views
-directory, so `Pipe\render()` works in every page, command and template. Output is never escaped for you:
-use `Pipe\e()`.
+Templates are plain PHP files that pages `require`. They see the page's variables, such as `$title`. Output is
+never escaped for you: use `htmlspecialchars()`. For `Pipe\render()` and `Pipe\e()`, install
+[pipe/view](https://github.com/pipephp/view).
 
 ## Commands and cron
 
@@ -84,11 +85,12 @@ To keep a long job from overlapping with itself, wrap it in `flock -n /tmp/my-ap
 ## Setup: pipe-app/bootstrap.php
 
 Anything pages or commands need goes in `bootstrap.php`, for example config, a database connection
-or other PipePHP packages (`composer require` them in `pipe-app/`). pipe/framework and pipe/view are
-already installed:
+or other PipePHP packages (`composer require` them in `pipe-app/`). Only pipe/framework is installed;
+add what you need:
 
 | Package | Gives you |
 |---|---|
+| [pipe/view](https://github.com/pipephp/view) | `Pipe\render('header.php', [...])`, `Pipe\e()` |
 | [pipe/request](https://github.com/pipephp/request) | `request()->get('q')`, `->post()`, `->json()` |
 | [pipe/response](https://github.com/pipephp/response) | `response()->json([...])->send()`, redirects |
 | [pipe/config](https://github.com/pipephp/config) | `Pipe\config('app.name')` |

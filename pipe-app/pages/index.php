@@ -1,4 +1,4 @@
-<?= Pipe\render('header.php', ['title' => 'PipePHP']) ?>
+<?php $title = 'PipePHP'; require __DIR__ . '/../templates/header.php' ?>
 
 <h1>Hello PipePHP!</h1>
 
@@ -10,4 +10,4 @@
     <li><code>pipe-app/pages/api/time.php</code> answers <a href="/api/time">/api/time</a> with JSON</li>
 </ul>
 
-<?= Pipe\render('footer.php') ?>
+<?php require __DIR__ . '/../templates/footer.php' ?>

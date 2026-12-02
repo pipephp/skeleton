@@ -1,7 +1,7 @@
-<?= Pipe\render('header.php', ['title' => 'Not Found']) ?>
+<?php $title = 'Not Found'; require __DIR__ . '/../templates/header.php' ?>
 
 <h1>Page not found</h1>
 
 <p><a href="/">Go home</a></p>
 
-<?= Pipe\render('footer.php') ?>
+<?php require __DIR__ . '/../templates/footer.php' ?>
