@@ -17,7 +17,7 @@ composer serve          # http://localhost:8000
 ```text
 my-app/
 ├── pipe-app/               your application: everything except the web root
-│   ├── bootstrap.php       setup shared by the website and the commands
+│   ├── bootstrap.php       setup for the website and the commands; serves the pages
 │   ├── pipe                the command runner: php pipe <command>
 │   ├── commands/
 │   │   └── hello.php       php pipe hello [name]
@@ -94,7 +94,8 @@ already installed:
 | [pipe/sql](https://github.com/pipephp/sql) | lazy PDO access |
 
 It runs on every request and every command, so keep it cheap: connect lazily, and start sessions only
-in the pages that use them.
+in the pages that use them. Its last lines serve the pages, for web requests only; `public/index.php` is
+nothing but `return require` of it.
 
 ## Production
 

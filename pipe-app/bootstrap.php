@@ -1,10 +1,18 @@
 <?php
 
-// Shared setup for the website (public/index.php) and the command line (pipe), so cron jobs
-// see exactly what pages see. Put config, a database connection or other services here.
-// Keep it cheap: it runs on every request. Connect lazily, and start sessions only in the pages that need them.
+// Runs for every web request (public/index.php) and every command (pipe).
+
+// PHP's built-in server: let it serve the real files in public/ (index.php returns this false to it).
+if (PHP_SAPI === 'cli-server' && is_file(dirname(__DIR__) . '/public' . urldecode((string) parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)))) {
+    return false;
+}
 
 require __DIR__ . '/vendor/autoload.php';
 
-// Pipe\render('header.php', [...]) renders templates/header.php; Pipe\e() escapes for HTML.
 Pipe\views(__DIR__ . '/templates');
+
+// Your config, database connection, ... go here. Keep it cheap: connect lazily.
+
+if (PHP_SAPI !== 'cli') {
+    Pipe\run(__DIR__ . '/pages', debug: getenv('APP_DEBUG') === '1'); // APP_DEBUG=1: never in production
+}
