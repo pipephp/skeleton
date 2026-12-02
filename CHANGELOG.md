@@ -2,7 +2,7 @@
 
 All notable changes to `pipe/skeleton`.
 
-## Unreleased
+## v0.1.0 — 2026-12-02
 
 ### Added
 - Starter project for pipe/framework. Only two directories: `pipe-app/` (pages, commands, templates, setup,
