@@ -31,7 +31,7 @@ my-app/
 │   ├── templates/          header.php, footer.php: Pipe\render('header.php', [...])
 │   ├── composer.json
 │   └── vendor/             installed by Composer
-└── public/                 the web server's document root, and nothing else
+└── public/                 the web root: rename it to whatever your host uses (public_html/, htdocs/)
     ├── index.php
     ├── .htaccess
     └── assets/app.css
@@ -61,13 +61,15 @@ use `Pipe\e()`.
 `php pipe user:create admin` runs `commands/user/create.php` with `$args = ['admin']`.
 
 ```php
-<?php // pipe-app/commands/report/daily.php
+<?php // Daily report: php pipe report:daily [Y-m-d]
+
 $day = $args[0] ?? date('Y-m-d', strtotime('yesterday'));
 echo "Report for $day\n";
 ```
 
-A command fails with `exit(1)` or by throwing; the error goes to stderr and the exit code is not 0.
-`php pipe` with no command lists them all.
+`php pipe` with no command lists them all, with the `//` comment on each file's first line as its description.
+A command fails with `exit(<code>)` or by throwing; the error goes to stderr and the exit code is not 0.
+`pipe` itself is two lines: it requires `bootstrap.php` and calls `Pipe\command()` from pipe/framework.
 
 Commands run `bootstrap.php` first, just like the website, so they use the same config and database.
 `pipe` finds its files from its own location, so cron can call it from any directory:
@@ -94,12 +96,14 @@ already installed:
 | [pipe/sql](https://github.com/pipephp/sql) | lazy PDO access |
 
 It runs on every request and every command, so keep it cheap: connect lazily, and start sessions only
-in the pages that use them. Its last lines serve the pages, for web requests only; `public/index.php` is
-nothing but `return require` of it.
+in the pages that use them. Its last line, `return Pipe\run(...)`, serves the pages to web requests and does
+nothing on the command line. `public/index.php` is nothing but `return require` of `bootstrap.php`: the `return`
+lets PHP's built-in server send the files in the web root itself.
 
 ## Production
 
-Point the web server's document root at `public/`, never at the project folder. Nothing in `pipe-app/`
+Point the web server's document root at `public/` (or your host's `public_html/`), never at the project folder.
+If the web root is not next to `pipe-app/`, fix the one path in its `index.php`. Nothing in `pipe-app/`
 is reachable from the web.
 
 - **Apache:** `public/.htaccess` sends every request that is not a real file to `index.php`.
