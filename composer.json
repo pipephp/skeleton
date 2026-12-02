@@ -1,0 +1,46 @@
+{
+    "name": "pipe/skeleton",
+    "description": "Starter project for pipe/framework: PHP files in pages/ are the routes",
+    "keywords": [
+        "php",
+        "framework",
+        "skeleton",
+        "starter",
+        "file-based routing"
+    ],
+    "homepage": "https://github.com/pipephp/skeleton",
+    "type": "project",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Unamata Sanatarai",
+            "email": "unamatasanatarai@gmail.com",
+            "homepage": "https://github.com/unamatasanatarai",
+            "role": "c.e.o."
+        }
+    ],
+    "require": {
+        "php": ">=8.2",
+        "pipe/framework": "^0.1"
+    },
+    "require-dev": {
+        "pestphp/pest": "^3.0"
+    },
+    "autoload": {
+        "files": [
+            "app/helpers.php"
+        ]
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "scripts": {
+        "serve": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php -S localhost:8000 -t public public/index.php"
+        ],
+        "test": "pest"
+    }
+}

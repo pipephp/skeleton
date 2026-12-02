@@ -1,0 +1,7 @@
+<?= template('header', ['title' => 'Not Found']) ?>
+
+<h1>Page not found</h1>
+
+<p><a href="/">Go home</a></p>
+
+<?= template('footer') ?>

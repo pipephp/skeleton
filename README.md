@@ -1,0 +1,124 @@
+# pipe/skeleton
+
+A starter project for [pipe/framework](https://github.com/pipephp/framework): every PHP file in `pages/` is a URL,
+and every PHP file in `commands/` is a command for the terminal and cron.
+
+Requires PHP 8.2 or newer.
+
+```sh
+composer create-project pipe/skeleton my-app
+cd my-app
+composer serve          # http://localhost:8000
+```
+
+## What's inside
+
+```text
+my-app/
+├── app/
+│   ├── bootstrap.php       setup shared by the website and the commands
+│   └── helpers.php         e() escapes HTML, template() renders templates/
+├── commands/
+│   └── hello.php           php pipe hello [name]
+├── pages/                  one file per URL
+│   ├── index.php           /
+│   ├── about.php           /about
+│   ├── hello/[name].php    /hello/world, $params['name'] = "world"
+│   ├── api/time.php        /api/time, JSON
+│   ├── 404.php             unknown URLs
+│   └── 500.php             errors
+├── public/                 the web server's document root, and nothing else
+│   ├── index.php
+│   ├── .htaccess
+│   └── assets/app.css
+├── templates/              header.php, footer.php
+├── tests/                  Pest: pages over HTTP, commands as processes
+└── pipe                    the command runner
+```
+
+## Pages
+
+Create a file in `pages/` and it is a URL. There is nothing to register. `[name]` in a file or folder name
+is a URL parameter, available as `$params['name']`. Routing rules, 404 and 500 handling and debug mode are
+described in the [pipe/framework README](https://github.com/pipephp/framework#routing).
+
+```php
+<?php // pages/users/[id].php
+?>
+<?= template('header', ['title' => 'User']) ?>
+<h1>User <?= e($params['id']) ?></h1>
+<?= template('footer') ?>
+```
+
+Output is never escaped for you: use `e()`.
+
+## Commands and cron
+
+`php pipe <command> [args...]` runs `commands/<command>.php`. A `:` in the name is a folder:
+`php pipe user:create admin` runs `commands/user/create.php` with `$args = ['admin']`.
+
+```php
+<?php // commands/report/daily.php
+$day = $args[0] ?? date('Y-m-d', strtotime('yesterday'));
+echo "Report for $day\n";
+```
+
+A command fails with `exit(1)` or by throwing; the error goes to stderr and the exit code is not 0.
+`php pipe` with no command lists them all.
+
+Commands run `app/bootstrap.php` first, just like the website, so they use the same config and database.
+`pipe` finds its files from its own location, so cron can call it from any directory:
+
+```cron
+# every day at 06:00
+0 6 * * * php /var/www/my-app/pipe report:daily >> /var/log/my-app-cron.log 2>&1
+```
+
+To keep a long job from overlapping with itself, wrap it in `flock -n /tmp/my-app-report.lock php ...`.
+
+## Setup: app/bootstrap.php
+
+Anything pages or commands need goes in `app/bootstrap.php`, for example config, a database connection
+or helpers from other PipePHP packages:
+
+| Package | Gives you |
+|---|---|
+| [pipe/request](https://github.com/pipephp/request) | `request()->get('q')`, `->post()`, `->json()` |
+| [pipe/response](https://github.com/pipephp/response) | `response()->json([...])->send()`, redirects |
+| [pipe/config](https://github.com/pipephp/config) | `Pipe\config('app.name')` |
+| [pipe/session](https://github.com/pipephp/session) | lazy, secure sessions |
+| [pipe/sql](https://github.com/pipephp/sql) | lazy PDO access |
+| [pipe/view](https://github.com/pipephp/view) | templates and layouts |
+
+It runs on every request and every command, so keep it cheap: connect lazily, and start sessions only
+in the pages that use them.
+
+## Production
+
+Point the web server's document root at `public/`, never at the project folder.
+
+- **Apache:** `public/.htaccess` sends every request that is not a real file to `index.php`.
+- **nginx:**
+
+  ```nginx
+  root /var/www/my-app/public;
+  location / {
+      try_files $uri /index.php$is_args$args;
+  }
+  location = /index.php {
+      include fastcgi_params;
+      fastcgi_param SCRIPT_FILENAME $document_root/index.php;
+      fastcgi_pass unix:/run/php/php-fpm.sock;
+  }
+  ```
+
+Set `APP_DEBUG=1` only on your own machine: it shows exceptions in the browser.
+
+## Tests
+
+`composer test` runs Pest: the pages through PHP's built-in server, the commands as processes.
+From the PipePHP workspace, run `./dev test skeleton`.
+
+## License
+
+MIT

@@ -1,0 +1,30 @@
+#!/usr/bin/env php
+<?php
+
+// php pipe <command> [args...]
+// Runs commands/<command>.php with $args, after the same setup as the website (app/bootstrap.php).
+// "user:create" is commands/user/create.php. A command fails with exit(1) or by throwing.
+
+if (PHP_SAPI !== 'cli') {
+    exit(1);
+}
+
+require __DIR__ . '/app/bootstrap.php';
+
+$name = $argv[1] ?? '';
+$file = __DIR__ . '/commands/' . str_replace(':', '/', $name) . '.php';
+
+if (!preg_match('~^[a-z0-9_-]+(:[a-z0-9_-]+)*$~', $name) || !is_file($file)) {
+    $commands = [];
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__ . '/commands', FilesystemIterator::SKIP_DOTS)) as $f) {
+        $commands[] = str_replace('/', ':', substr($f->getPathname(), strlen(__DIR__ . '/commands/'), -4));
+    }
+    sort($commands);
+    fwrite(STDERR, ($name === '' ? '' : "Unknown command: $name\n") . "Usage: php pipe <command> [args...]\nCommands: " . implode(', ', $commands) . "\n");
+    exit(1);
+}
+
+(static function (): void {
+    $args = func_get_arg(1);
+    require func_get_arg(0);
+})($file, array_slice($argv, 2));
