@@ -1,7 +1,7 @@
-<?= template('header', ['title' => 'Not Found']) ?>
+<?= Pipe\render('header.php', ['title' => 'Not Found']) ?>
 
 <h1>Page not found</h1>
 
 <p><a href="/">Go home</a></p>
 
-<?= template('footer') ?>
+<?= Pipe\render('footer.php') ?>

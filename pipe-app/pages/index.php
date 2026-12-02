@@ -1,4 +1,4 @@
-<?= template('header', ['title' => 'PipePHP']) ?>
+<?= Pipe\render('header.php', ['title' => 'PipePHP']) ?>
 
 <h1>Hello PipePHP!</h1>
 
@@ -10,4 +10,4 @@
     <li><code>pipe-app/pages/api/time.php</code> answers <a href="/api/time">/api/time</a> with JSON</li>
 </ul>
 
-<?= template('footer') ?>
+<?= Pipe\render('footer.php') ?>

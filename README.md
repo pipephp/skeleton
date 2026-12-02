@@ -18,7 +18,6 @@ composer serve          # http://localhost:8000
 my-app/
 ├── pipe-app/               your application: everything except the web root
 │   ├── bootstrap.php       setup shared by the website and the commands
-│   ├── helpers.php         e() escapes HTML, template() renders templates/
 │   ├── pipe                the command runner: php pipe <command>
 │   ├── commands/
 │   │   └── hello.php       php pipe hello [name]
@@ -29,7 +28,7 @@ my-app/
 │   │   ├── api/time.php    /api/time, JSON
 │   │   ├── 404.php         unknown URLs
 │   │   └── 500.php         errors
-│   ├── templates/          header.php, footer.php
+│   ├── templates/          header.php, footer.php: Pipe\render('header.php', [...])
 │   ├── composer.json
 │   └── vendor/             installed by Composer
 └── public/                 the web server's document root, and nothing else
@@ -47,12 +46,14 @@ are described in the [pipe/framework README](https://github.com/pipephp/framewor
 ```php
 <?php // pipe-app/pages/users/[id].php
 ?>
-<?= template('header', ['title' => 'User']) ?>
-<h1>User <?= e($params['id']) ?></h1>
-<?= template('footer') ?>
+<?= Pipe\render('header.php', ['title' => 'User']) ?>
+<h1>User <?= Pipe\e($params['id']) ?></h1>
+<?= Pipe\render('footer.php') ?>
 ```
 
-Output is never escaped for you: use `e()`.
+Templates come from [pipe/view](https://github.com/pipephp/view): `bootstrap.php` sets `templates/` as the views
+directory, so `Pipe\render()` works in every page, command and template. Output is never escaped for you:
+use `Pipe\e()`.
 
 ## Commands and cron
 
@@ -81,7 +82,8 @@ To keep a long job from overlapping with itself, wrap it in `flock -n /tmp/my-ap
 ## Setup: pipe-app/bootstrap.php
 
 Anything pages or commands need goes in `bootstrap.php`, for example config, a database connection
-or helpers from other PipePHP packages (`composer require` them in `pipe-app/`):
+or other PipePHP packages (`composer require` them in `pipe-app/`). pipe/framework and pipe/view are
+already installed:
 
 | Package | Gives you |
 |---|---|
@@ -90,7 +92,6 @@ or helpers from other PipePHP packages (`composer require` them in `pipe-app/`):
 | [pipe/config](https://github.com/pipephp/config) | `Pipe\config('app.name')` |
 | [pipe/session](https://github.com/pipephp/session) | lazy, secure sessions |
 | [pipe/sql](https://github.com/pipephp/sql) | lazy PDO access |
-| [pipe/view](https://github.com/pipephp/view) | templates and layouts |
 
 It runs on every request and every command, so keep it cheap: connect lazily, and start sessions only
 in the pages that use them.

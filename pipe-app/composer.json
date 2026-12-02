@@ -21,12 +21,8 @@
     ],
     "require": {
         "php": ">=8.2",
-        "pipe/framework": "^0.1"
-    },
-    "autoload": {
-        "files": [
-            "helpers.php"
-        ]
+        "pipe/framework": "^0.1",
+        "pipe/view": "^1.2"
     },
     "scripts": {
         "serve": [
