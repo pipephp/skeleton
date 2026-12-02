@@ -94,6 +94,7 @@ already installed:
 | [pipe/config](https://github.com/pipephp/config) | `Pipe\config('app.name')` |
 | [pipe/session](https://github.com/pipephp/session) | lazy, secure sessions |
 | [pipe/sql](https://github.com/pipephp/sql) | lazy PDO access |
+| [pipe/migrations](https://github.com/pipephp/migrations) | `php pipe migrations`: copy `vendor/pipe/migrations/commands/migrations.php` into `commands/` |
 
 It runs on every request and every command, so keep it cheap: connect lazily, and start sessions only
 in the pages that use them. Its last line, `return Pipe\run(...)`, serves the pages to web requests and does
