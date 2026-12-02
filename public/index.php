@@ -5,7 +5,7 @@ if (PHP_SAPI === 'cli-server' && is_file(__DIR__ . urldecode((string) parse_url(
     return false;
 }
 
-require dirname(__DIR__) . '/app/bootstrap.php';
+require dirname(__DIR__) . '/pipe-app/bootstrap.php';
 
-// Every PHP file in pages/ is a URL. APP_DEBUG=1 shows exceptions in the browser: never in production.
-Pipe\run(dirname(__DIR__) . '/pages', debug: getenv('APP_DEBUG') === '1');
+// Every PHP file in pipe-app/pages/ is a URL. APP_DEBUG=1 shows exceptions in the browser: never in production.
+Pipe\run(dirname(__DIR__) . '/pipe-app/pages', debug: getenv('APP_DEBUG') === '1');

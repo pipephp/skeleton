@@ -7,7 +7,7 @@ function e(mixed $value): string
 }
 
 /**
- * Render templates/$name.php and return its HTML. The keys of $vars become variables in the template.
+ * Render pipe-app/templates/$name.php and return its HTML. The keys of $vars become variables in the template.
  *
  *     <?= template('header', ['title' => 'Home']) ?>
  */
@@ -18,7 +18,7 @@ function template(string $name, array $vars = []): string
         (static function (): void {
             extract(func_get_arg(1));
             require func_get_arg(0);
-        })(dirname(__DIR__) . "/templates/$name.php", $vars);
+        })(__DIR__ . "/templates/$name.php", $vars);
     } catch (Throwable $e) {
         ob_end_clean();
         throw $e;

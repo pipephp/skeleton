@@ -1,13 +1,14 @@
 # pipe/skeleton
 
-A starter project for [pipe/framework](https://github.com/pipephp/framework): every PHP file in `pages/` is a URL,
-and every PHP file in `commands/` is a command for the terminal and cron.
+A starter project for [pipe/framework](https://github.com/pipephp/framework): every PHP file in `pipe-app/pages/`
+is a URL, and every PHP file in `pipe-app/commands/` is a command for the terminal and cron.
 
-Requires PHP 8.2 or newer.
+Requires PHP 8.2 or newer and Composer.
 
 ```sh
-composer create-project pipe/skeleton my-app
-cd my-app
+git clone https://github.com/pipephp/skeleton my-app
+cd my-app/pipe-app
+composer install
 composer serve          # http://localhost:8000
 ```
 
@@ -15,35 +16,36 @@ composer serve          # http://localhost:8000
 
 ```text
 my-app/
-├── app/
+├── pipe-app/               your application: everything except the web root
 │   ├── bootstrap.php       setup shared by the website and the commands
-│   └── helpers.php         e() escapes HTML, template() renders templates/
-├── commands/
-│   └── hello.php           php pipe hello [name]
-├── pages/                  one file per URL
-│   ├── index.php           /
-│   ├── about.php           /about
-│   ├── hello/[name].php    /hello/world, $params['name'] = "world"
-│   ├── api/time.php        /api/time, JSON
-│   ├── 404.php             unknown URLs
-│   └── 500.php             errors
-├── public/                 the web server's document root, and nothing else
-│   ├── index.php
-│   ├── .htaccess
-│   └── assets/app.css
-├── templates/              header.php, footer.php
-├── tests/                  Pest: pages over HTTP, commands as processes
-└── pipe                    the command runner
+│   ├── helpers.php         e() escapes HTML, template() renders templates/
+│   ├── pipe                the command runner: php pipe <command>
+│   ├── commands/
+│   │   └── hello.php       php pipe hello [name]
+│   ├── pages/              one file per URL
+│   │   ├── index.php       /
+│   │   ├── about.php       /about
+│   │   ├── hello/[name].php  /hello/world, $params['name'] = "world"
+│   │   ├── api/time.php    /api/time, JSON
+│   │   ├── 404.php         unknown URLs
+│   │   └── 500.php         errors
+│   ├── templates/          header.php, footer.php
+│   ├── composer.json
+│   └── vendor/             installed by Composer
+└── public/                 the web server's document root, and nothing else
+    ├── index.php
+    ├── .htaccess
+    └── assets/app.css
 ```
 
 ## Pages
 
-Create a file in `pages/` and it is a URL. There is nothing to register. `[name]` in a file or folder name
-is a URL parameter, available as `$params['name']`. Routing rules, 404 and 500 handling and debug mode are
-described in the [pipe/framework README](https://github.com/pipephp/framework#routing).
+Create a file in `pipe-app/pages/` and it is a URL. There is nothing to register. `[name]` in a file or folder
+name is a URL parameter, available as `$params['name']`. Routing rules, 404 and 500 handling and debug mode
+are described in the [pipe/framework README](https://github.com/pipephp/framework#routing).
 
 ```php
-<?php // pages/users/[id].php
+<?php // pipe-app/pages/users/[id].php
 ?>
 <?= template('header', ['title' => 'User']) ?>
 <h1>User <?= e($params['id']) ?></h1>
@@ -54,11 +56,11 @@ Output is never escaped for you: use `e()`.
 
 ## Commands and cron
 
-`php pipe <command> [args...]` runs `commands/<command>.php`. A `:` in the name is a folder:
+`php pipe <command> [args...]`, run in `pipe-app/`, runs `commands/<command>.php`. A `:` in the name is a folder:
 `php pipe user:create admin` runs `commands/user/create.php` with `$args = ['admin']`.
 
 ```php
-<?php // commands/report/daily.php
+<?php // pipe-app/commands/report/daily.php
 $day = $args[0] ?? date('Y-m-d', strtotime('yesterday'));
 echo "Report for $day\n";
 ```
@@ -66,20 +68,20 @@ echo "Report for $day\n";
 A command fails with `exit(1)` or by throwing; the error goes to stderr and the exit code is not 0.
 `php pipe` with no command lists them all.
 
-Commands run `app/bootstrap.php` first, just like the website, so they use the same config and database.
+Commands run `bootstrap.php` first, just like the website, so they use the same config and database.
 `pipe` finds its files from its own location, so cron can call it from any directory:
 
 ```cron
 # every day at 06:00
-0 6 * * * php /var/www/my-app/pipe report:daily >> /var/log/my-app-cron.log 2>&1
+0 6 * * * php /var/www/my-app/pipe-app/pipe report:daily >> /var/log/my-app-cron.log 2>&1
 ```
 
 To keep a long job from overlapping with itself, wrap it in `flock -n /tmp/my-app-report.lock php ...`.
 
-## Setup: app/bootstrap.php
+## Setup: pipe-app/bootstrap.php
 
-Anything pages or commands need goes in `app/bootstrap.php`, for example config, a database connection
-or helpers from other PipePHP packages:
+Anything pages or commands need goes in `bootstrap.php`, for example config, a database connection
+or helpers from other PipePHP packages (`composer require` them in `pipe-app/`):
 
 | Package | Gives you |
 |---|---|
@@ -95,7 +97,8 @@ in the pages that use them.
 
 ## Production
 
-Point the web server's document root at `public/`, never at the project folder.
+Point the web server's document root at `public/`, never at the project folder. Nothing in `pipe-app/`
+is reachable from the web.
 
 - **Apache:** `public/.htaccess` sends every request that is not a real file to `index.php`.
 - **nginx:**
@@ -113,11 +116,6 @@ Point the web server's document root at `public/`, never at the project folder.
   ```
 
 Set `APP_DEBUG=1` only on your own machine: it shows exceptions in the browser.
-
-## Tests
-
-`composer test` runs Pest: the pages through PHP's built-in server, the commands as processes.
-From the PipePHP workspace, run `./dev test skeleton`.
 
 ## License
 

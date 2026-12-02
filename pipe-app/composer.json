@@ -23,24 +23,15 @@
         "php": ">=8.2",
         "pipe/framework": "^0.1"
     },
-    "require-dev": {
-        "pestphp/pest": "^3.0"
-    },
     "autoload": {
         "files": [
-            "app/helpers.php"
+            "helpers.php"
         ]
-    },
-    "config": {
-        "allow-plugins": {
-            "pestphp/pest-plugin": true
-        }
     },
     "scripts": {
         "serve": [
             "Composer\\Config::disableProcessTimeout",
-            "@php -S localhost:8000 -t public public/index.php"
-        ],
-        "test": "pest"
+            "@php -S localhost:8000 -t ../public ../public/index.php"
+        ]
     }
 }

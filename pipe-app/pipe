@@ -2,14 +2,14 @@
 <?php
 
 // php pipe <command> [args...]
-// Runs commands/<command>.php with $args, after the same setup as the website (app/bootstrap.php).
+// Runs commands/<command>.php (next to this file) with $args, after the same setup as the website: bootstrap.php.
 // "user:create" is commands/user/create.php. A command fails with exit(1) or by throwing.
 
 if (PHP_SAPI !== 'cli') {
     exit(1);
 }
 
-require __DIR__ . '/app/bootstrap.php';
+require __DIR__ . '/bootstrap.php';
 
 $name = $argv[1] ?? '';
 $file = __DIR__ . '/commands/' . str_replace(':', '/', $name) . '.php';
